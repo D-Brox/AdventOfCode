@@ -2,7 +2,7 @@
 use std::error::Error;
 
 use seq_macro::seq;
-seq!( N in 01..=00 {
+seq!( N in 01..=01 {
 
 use std::fs::File;
 use std::io::{self, BufRead};
