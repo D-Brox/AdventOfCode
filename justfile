@@ -21,13 +21,13 @@ build:
     @echo Project successfully built!
 
 
-run DAY PART:
+day DAY PART +ARGS="":
     @day=$(printf "%02d" {{ DAY }}); \
-    cargo +nightly run --release -- day$day --input inputs/{{ year }}/day$day.txt part{{ PART }}
+    cargo +nightly run --release -- day$day --input inputs/{{ year }}/day$day.txt part{{ PART }} {{ ARGS }}
 
-test DAY PART:
+test DAY PART +ARGS="":
     @day=$(printf "%02d" {{ DAY }}); \
-    cargo +nightly run --release -- day$day --input inputs/{{ year }}/test$day.txt part{{ PART }}
+    cargo +nightly run --release -- day$day --input inputs/{{ year }}/test$day.txt part{{ PART }} {{ ARGS }}
 
 # Lint the codebase
 clippy +ARGS="":

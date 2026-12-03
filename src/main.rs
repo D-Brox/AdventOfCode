@@ -44,23 +44,52 @@ enum Commands {#(
         part: Part,
         #[arg(short, long, value_name = "FILE")]
         input: PathBuf,
+        #[arg(short,long, default_value_t = 0)]
+        perf: usize
     },
 )*}
 
 fn main() -> Result<(),Box<dyn Error>> {
     let cli = Cli::parse();
-    match &cli.command {#(
-        Commands::Day~N{part,input} => {
+    match cli.command {#(
+        #[allow(clippy::unnecessary_mut_passed)]
+        Commands::Day~N{part,input,perf} => {
             let mut input:Vec<String> = read_lines(input)?
                 .map(|l|l.unwrap())
                 .collect();
-            let now = Instant::now();
-            #[allow(clippy::unnecessary_mut_passed)]
-            match part{
-                Part::Part1 => print!("{:?} ",day~N::part1(&mut input)),
-                Part::Part2 => print!("{:?} ",day~N::part2(&mut input)),
+            if perf == 0 {
+                let now = Instant::now();
+                match part{
+                    Part::Part1 => print!("{:?} ",day~N::part1(&mut input)),
+                    Part::Part2 => print!("{:?} ",day~N::part2(&mut input)),
+                }
+                println!("(in {:.2?})", now.elapsed());
+            } else {
+                let part = match part {
+                    Part::Part1 => |input: &mut[String]|{day~N::part1(input);},
+                    Part::Part2 => |input: &mut[String]|{day~N::part2(input);},
+                };
+
+                let mut times = Vec::with_capacity(perf);
+
+                for _ in 0..perf {
+                    let mut input = input.clone();
+                    let start = Instant::now();
+                    part(&mut input);
+                    times.push(start.elapsed().as_nanos() as f64);
+                }
+
+                let mean = times.iter().sum::<f64>() / perf as f64;
+
+                let variance = times
+                    .iter()
+                    .map(|t| (t - mean).powi(2))
+                    .sum::<f64>() / perf as f64;
+
+                let std_dev = variance.sqrt();
+                println!("{:.2} ± {:.2} µs", mean / 1000., std_dev / 1000.);
+
             }
-            println!("(in {:.2?})", now.elapsed());
         },
     )*}
     Ok(())
