@@ -6,8 +6,15 @@ edition = "2024"
 [dependencies]
 clap = { version = "4.6", features = ["derive"] }
 # graphalgs = "0.2.0"
-itertools = "0.15.0"
+itertools = "0.15"
 # number-theory = "0.0.26"
 # rangetools = "0.1.4"
-# rayon = "1.12.0"
-seq-macro = "0.3.6"
+# rayon = "1.12"
+seq-macro = "0.3"
+
+[dev-dependencies]
+criterion = { version = "0.8", features = ["html_reports"] }
+
+[[bench]]
+name = "days"
+harness = false

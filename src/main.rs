@@ -11,10 +11,7 @@ use std::time::Instant;
 
 use clap::{Parser, Subcommand, ValueEnum};
 
-mod days {
-    #(pub mod day~N;)*
-}
-use days::{#(day~N,)*};
+use advent::days::{#(day~N,)*};
 
 fn read_lines<P>(filename: P) -> io::Result<io::Lines<io::BufReader<File>>>
 where
@@ -44,8 +41,6 @@ enum Commands {#(
         part: Part,
         #[arg(short, long, value_name = "FILE")]
         input: PathBuf,
-        #[arg(short,long, default_value_t = 0)]
-        perf: usize
     },
 )*}
 
@@ -53,43 +48,16 @@ fn main() -> Result<(),Box<dyn Error>> {
     let cli = Cli::parse();
     match cli.command {#(
         #[allow(clippy::unnecessary_mut_passed)]
-        Commands::Day~N{part,input,perf} => {
+        Commands::Day~N{part,input} => {
             let mut input:Vec<String> = read_lines(input)?
                 .map(|l|l.unwrap())
                 .collect();
-            if perf == 0 {
-                let now = Instant::now();
-                match part{
-                    Part::Part1 => print!("{:?} ",day~N::part1(&mut input)),
-                    Part::Part2 => print!("{:?} ",day~N::part2(&mut input)),
-                }
-                println!("(in {:.2?})", now.elapsed());
-            } else {
-                let part = match part {
-                    Part::Part1 => |input: &mut[String]|{day~N::part1(input);},
-                    Part::Part2 => |input: &mut[String]|{day~N::part2(input);},
-                };
-
-                let mut times = Vec::with_capacity(perf);
-
-                for _ in 0..perf {
-                    let mut input = input.clone();
-                    let start = Instant::now();
-                    part(&mut input);
-                    times.push(start.elapsed().as_nanos() as f64);
-                }
-
-                let mean = times.iter().sum::<f64>() / perf as f64;
-
-                let variance = times
-                    .iter()
-                    .map(|t| (t - mean).powi(2))
-                    .sum::<f64>() / perf as f64;
-
-                let std_dev = variance.sqrt();
-                println!("{:.2} ± {:.2} µs", mean / 1000., std_dev / 1000.);
-
+            let now = Instant::now();
+            match part{
+                Part::Part1 => print!("{:?} ",day~N::part1(&mut input)),
+                Part::Part2 => print!("{:?} ",day~N::part2(&mut input)),
             }
+            println!("(in {:.2?})", now.elapsed());
         },
     )*}
     Ok(())

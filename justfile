@@ -1,6 +1,15 @@
 #!/usr/bin/env just --justfile
 
 year := `git branch --show-current`
+template := "pub fn part1(input: &[String]) -> ! {
+    todo!(\\\"{input:?}\\\");
+}
+
+pub fn part2(input: &[String]) -> ! {
+    todo!(\\\"{input:?}\\\");
+}
+"
+
 
 default:
     @just --list
@@ -28,6 +37,21 @@ day DAY PART +ARGS="":
 test DAY PART +ARGS="":
     @day=$(printf "%02d" {{ DAY }}); \
     cargo +nightly run --release -- day$day --input inputs/{{ year }}/test$day.txt part{{ PART }} {{ ARGS }}
+
+# Run benchmarks
+bench +ARGS="":
+    @cargo +nightly bench {{ ARGS }}
+
+bump DAY:
+    #!/usr/bin/env bash
+    prev=$(cat day)
+    for i in $(seq -f "%02g" "$(( prev + 1 ))" "{{ DAY }}"); do
+        echo "{{ template }}" > "src/days/day$i.rs";
+    done
+    if [ "$prev" -lt "{{ DAY }}" ]; then
+        find . -type f -name "*.rs" -exec sed -i "s/01..=$(printf "%02d\n" "$prev")/01..=$(printf "%02d\n" "{{ DAY }}")/g" {} +
+        echo {{ DAY }} > day
+    fi
 
 # Lint the codebase
 clippy +ARGS="":
