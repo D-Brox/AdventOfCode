@@ -1,35 +1,27 @@
 use itertools::Itertools;
 
-fn try_lengths(l: &String) -> usize {
-    let c = l.chars().unique().filter(|c| !matches!(c, '?')).count();
-    if c <= 1 {
+fn try_lengths(line: &str) -> usize {
+    let count = line.chars().unique().filter(|c| !matches!(c, '?')).count();
+    if count <= 1 {
         return 1;
     }
-    let l = l.chars().collect_vec();
-    (c..=l.len())
-        .find_or_first(|&c| {
-            l.chunks(c)
-                .try_fold(vec!['?'; c], |mut acc, chunk| {
-                    acc.iter_mut()
-                        .zip(chunk)
-                        .all(|(a, c)| match (&a, c) {
-                            (_, '?') => true,
-                            ('?', r) => {
-                                *a = *r;
-                                true
-                            }
-                            (l, r) if *l == r => true,
-                            _ => false,
-                        })
-                        .then_some(acc)
-                })
-                .is_some()
+    let chars = line.chars().collect_vec();
+
+    (count..chars.len())
+        .find(|&length| {
+            (0..length).into_iter().all(|i| {
+                chars[i..]
+                    .iter()
+                    .step_by(length)
+                    .filter(|c| !matches!(c, '?'))
+                    .all_equal()
+            })
         })
-        .unwrap()
+        .unwrap_or_else(|| chars.len())
 }
 
 pub fn part1(input: &[String]) -> usize {
-    input.iter().map(try_lengths).sum()
+    input.iter().map(|l| try_lengths(l)).sum()
 }
 
 pub fn part2(input: &[String]) -> usize {
