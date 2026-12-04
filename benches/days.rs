@@ -27,7 +27,7 @@ fn read_input(day: &str) -> Vec<String> {
         .collect()
 }
 
-seq!(N in 01..=03 {
+seq!(N in 01..=04 {
     #(
         #[allow(clippy::unnecessary_mut_passed)]
         fn bench_day~N(c: &mut Criterion) {
