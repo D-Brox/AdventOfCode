@@ -14,7 +14,12 @@ seq-macro = "0.3"
 
 [dev-dependencies]
 criterion = { version = "0.8", features = ["html_reports"] }
+divan = "0.1.21"
 
 [[bench]]
-name = "days"
+name = "criterion"
+harness = false
+
+[[bench]]
+name = "divan"
 harness = false

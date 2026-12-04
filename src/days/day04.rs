@@ -17,7 +17,7 @@ fn try_lengths(line: &str) -> usize {
                     .all_equal()
             })
         })
-        .unwrap_or_else(|| chars.len())
+        .unwrap_or(chars.len())
 }
 
 pub fn part1(input: &[String]) -> usize {

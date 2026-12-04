@@ -1,4 +1,5 @@
 #!/usr/bin/env just --justfile
+set minimum-version := '1.55.0'
 
 year := `git branch --show-current`
 template := "pub fn part1(input: &[String]) -> ! {
@@ -38,9 +39,9 @@ test DAY PART +ARGS="":
     @day=$(printf "%02d" {{ DAY }}); \
     cargo +nightly run --release -- day$day --input inputs/{{ year }}/test$day.txt part{{ PART }} {{ ARGS }}
 
-# Run benchmarks
-bench +ARGS="":
-    @cargo +nightly bench {{ ARGS }}
+[arg('backend', pattern='criterion|divan')]
+bench backend +ARGS="":
+    @cargo +nightly bench --bench {{ backend }} {{ ARGS }}
 
 bump DAY:
     #!/usr/bin/env bash
