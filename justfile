@@ -39,10 +39,6 @@ test DAY PART +ARGS="":
     @day=$(printf "%02d" {{ DAY }}); \
     cargo +nightly run --release -- day$day --input inputs/{{ year }}/test$day.txt part{{ PART }} {{ ARGS }}
 
-[arg('backend', pattern='criterion|divan')]
-bench backend +ARGS="":
-    @cargo +nightly bench --bench {{ backend }} {{ ARGS }}
-
 bump DAY:
     #!/usr/bin/env bash
     prev=$(cat day)
@@ -68,3 +64,7 @@ fmt +ARGS="":
 spellcheck +ARGS="--skip target*":
     @codespell --skip="./.git" --skip="./inputs" --builtin clear,rare,informal,code --ignore-words-list mut,crate {{ ARGS }}
     @echo Spellings look good!
+
+[arg('backend', pattern='criterion|divan')]
+bench backend +ARGS="":
+    @cargo +nightly bench --bench {{ backend }} {{ ARGS }}

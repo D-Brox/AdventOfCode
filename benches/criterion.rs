@@ -3,7 +3,7 @@ use seq_macro::seq;
 
 mod common;
 
-seq!(N in 01..=04 {
+seq!(N in 01..=05 {
     use advent::days::{#(day~N,)*};
     #(
         #[allow(clippy::unnecessary_mut_passed)]

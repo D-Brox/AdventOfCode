@@ -1,5 +1,5 @@
 fn parse(input: &[String]) -> impl Iterator<Item = i32> {
-    input.iter().next().unwrap().chars().map(|c| match c {
+    input.first().unwrap().chars().map(|c| match c {
         'r' => 0,
         'o' => 1,
         'y' => 2,
