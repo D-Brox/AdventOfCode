@@ -9,6 +9,8 @@ fn try_lengths(line: &str) -> usize {
 
     (count..chars.len())
         .find(|&length| {
+            // Try to merge one instruction in the sequence at a time.
+            // This is faster than merging the damaged barcodes one by one.
             (0..length).into_iter().all(|i| {
                 chars[i..]
                     .iter()

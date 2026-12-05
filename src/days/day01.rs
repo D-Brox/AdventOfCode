@@ -2,6 +2,8 @@ use std::collections::HashMap;
 
 use itertools::Itertools;
 
+// I like macros :3
+// Anyways, we just count and sort by occurrences, while lazyly parsing
 macro_rules! product_3 {
     ($input:ident, $cmp:expr) => {
         $input
