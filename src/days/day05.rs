@@ -107,6 +107,7 @@ pub fn part1(input: &[String]) -> u32 {
 pub fn part2(input: &[String]) -> u32 {
     let buttons = parse(input);
     let mut seen = [false; 10000];
+    seen[0].toggle();
     let mut queue = Vec::with_capacity(10000);
     queue.push(0);
     while let Some(n) = queue.pop() {
@@ -115,7 +116,7 @@ pub fn part2(input: &[String]) -> u32 {
             // My hash algo is `as usize` lol
             if !seen[n as usize] {
                 seen[n as usize].toggle();
-                // Yolo (you only look once)
+                // #Yolo (you only look once)
                 queue.push(n);
             }
         });

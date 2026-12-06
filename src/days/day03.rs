@@ -1,7 +1,7 @@
 use itertools::Itertools;
 
 // For each tree, count given the count method
-// (we basically look at all possible top-right corners)
+// (we basically look at all possible top-left corners)
 macro_rules! count_squares {
     ($input:ident, $method:expr) => {{
         let input = $input
@@ -17,7 +17,7 @@ macro_rules! count_squares {
 
 pub fn part1(input: &[String]) -> usize {
     count_squares!(input, |input: &[Vec<bool>], (i, j): (usize, usize)| {
-        // Top right corner to the right
+        // Top right corner is to the right
         (1..input.len() - i.max(j))
             .into_iter()
             // Check square
@@ -28,11 +28,11 @@ pub fn part1(input: &[String]) -> usize {
 
 pub fn part2(input: &[String]) -> usize {
     count_squares!(input, |input: &[Vec<bool>], (i, j): (usize, usize)| {
-        // Top right corner to the right, on the same level or down
-        // but before the bottom left is out of bounds
+        // Top right corner is to the right, on the same level or down,
+        // but with the bottom left in-bounds
         (1..input.len() - i.max(j))
             .cartesian_product(0..=j)
-            // Diagonal is out-of-bounds
+            // Diagonal may be out-of-bounds
             .filter(|(a, b)| i + a + b < input.len())
             .filter(|(a, b)| {
                 // Check rotated square

@@ -46,7 +46,8 @@ bump DAY:
         echo "{{ template }}" > "src/days/day$i.rs";
     done
     if [ "$prev" -lt "{{ DAY }}" ]; then
-        find . -type f -name "*.rs" -exec sed -i "s/01..=$(printf "%02d\n" "$prev")/01..=$(printf "%02d\n" "{{ DAY }}")/g" {} +
+        find . -type d -name "target" -prune -o -type f -name "*.rs" -exec \
+        sed -i "s/01..=$(printf "%02d\n" "$prev")/01..=$(printf "%02d\n" "{{ DAY }}")/g" {} +
         echo {{ DAY }} > day
     fi
 
