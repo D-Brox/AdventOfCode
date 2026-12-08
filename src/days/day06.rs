@@ -27,6 +27,7 @@ fn parse(input: &[String]) -> ([(usize, [usize; 4]); 2026], [usize; 2]) {
         .filter(|i| edges[*i].0 == 2)
         // Skip one because I want non-opposite corners
         // and I know the input >:3c
+        // If you want to test it, you may need to comment this:
         .step_by(2)
         .take(2)
         .collect_array()
@@ -48,6 +49,7 @@ where
     // Flood-fill with grow condition
     while let Some((n, i)) = open.pop_front() {
         let vert = &edges[i];
+        #[allow(clippy::filter_map_bool_then)] // I can't because mut borrow
         let next = vert.1[0..vert.0].iter().filter_map(|&j| {
             check(&dist, i, j, n).then(|| {
                 dist[j][n] = dist[i][n] + 1;

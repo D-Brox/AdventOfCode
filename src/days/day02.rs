@@ -34,6 +34,6 @@ pub fn part2(input: &[String]) -> usize {
     //         .0
     // ```
 
-    // But since 'o' exists in the day's input, why bother
+    // But since 'o' exists in my input, why bother
     input.first().unwrap().len() * 6 - 5
 }
