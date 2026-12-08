@@ -1,4 +1,4 @@
-use std::collections::HashMap;
+use std::{collections::HashMap, vec};
 
 use itertools::Itertools;
 
@@ -59,46 +59,77 @@ pub fn part1(input: &[String]) -> (i32, i32) {
     resolve("SHOVEL".into(), &mut instructions)
 }
 
-fn gauss_jordan<const N: usize, const M: usize>(matrix: &mut [[f32; M]; N]) {
+struct Ab {
+    lhs: Vec<(usize, f32)>,
+    rhs: f32,
+}
+
+fn gauss_jordan<const N: usize, const M: usize, const L: usize>(matrix: &mut [Ab; N]) {
     let mut row = 0;
     let mut col = 0;
-    let mut r_idx = (0..N).collect_array::<N>().unwrap();
     while row < N && col < M {
-        let i_max = (row..N)
-            .max_by(|&a, &b| {
-                matrix[r_idx[a]][col]
-                    .abs()
-                    .total_cmp(&matrix[r_idx[b]][col].abs())
+        if (0..L).all(|n| matrix[n].lhs.iter().filter(|v| v.1 != 0.).count() == 1) {
+            break;
+        }
+        let Some((r, nr)) = (row..N)
+            .filter_map(|r| {
+                matrix[r]
+                    .lhs
+                    .binary_search_by_key(&col, |var| var.0)
+                    .map(|nr| (r, nr))
+                    .ok()
             })
-            .unwrap_or(row);
-        if matrix[r_idx[i_max]][col] == 0. {
+            .max_by(|&(l, nl), &(r, nr)| {
+                matrix[l].lhs[nl]
+                    .1
+                    .abs()
+                    .total_cmp(&matrix[r].lhs[nr].1.abs())
+            })
+        else {
             col += 1;
             continue;
-        }
-        r_idx.swap(row, i_max);
-        for i in (row + 1)..N {
-            if matrix[r_idx[i]][col] == 0. {
+        };
+        matrix.swap(row, r);
+
+        let elim = if row < L { 0..0 } else { 0..L };
+        for i in ((row + 1)..N).into_iter().chain(elim) {
+            let Some(ni) = matrix[i].lhs.binary_search_by_key(&col, |v| v.0).ok() else {
                 continue;
+            };
+
+            let f = matrix[i].lhs[ni].1 / matrix[row].lhs[nr].1;
+            matrix[i].lhs[ni].1 = 0.;
+            for n in 0..matrix[row].lhs.len() {
+                let var = matrix[row].lhs[n];
+                if var.0 <= col {
+                    continue;
+                }
+                match matrix[i].lhs.binary_search_by_key(&var.0, |v| v.0) {
+                    Ok(p) => matrix[i].lhs[p].1 -= f * var.1,
+                    Err(p) => matrix[i].lhs.insert(p, (var.0, -f * var.1)),
+                }
             }
-            let f = matrix[r_idx[i]][col] / matrix[r_idx[row]][col];
-            matrix[r_idx[i]][col] = 0.;
-            for j in (col + 1)..M {
-                matrix[r_idx[i]][j] = matrix[r_idx[i]][j] - matrix[r_idx[row]][j] * f;
-            }
+            matrix[i].rhs -= f * matrix[row].rhs;
         }
         row += 1;
         col += 1;
     }
 }
 
-// Based on my input. If you want to test it, check your vars len.
+// Based on my input. If you want to test it, check your values.
 const N: usize = 807 * 2;
-const M: usize = 907 * 2 + 1;
+const M: usize = 907 * 2;
 
 pub fn part2(input: &[String]) -> (i32, i32) {
     let instructions = parse(input).collect_vec();
 
-    let mut matrix = vec![[0.; M]; N];
+    let mut matrix: [Ab; N] = (0..N)
+        .map(|_| Ab {
+            lhs: Vec::with_capacity(8),
+            rhs: 0.,
+        })
+        .collect_array()
+        .unwrap();
 
     let mut vars: Vec<_> = instructions
         .iter()
@@ -109,9 +140,9 @@ pub fn part2(input: &[String]) -> (i32, i32) {
         })
         .unique()
         .collect();
+
     let x = vars.iter().position(|v| *v == "X").unwrap();
-    let l = vars.len();
-    vars.swap(x, l - 1);
+    vars.swap(x, 0);
     let vars: HashMap<_, _> = vars
         .into_iter()
         .enumerate()
@@ -123,47 +154,39 @@ pub fn part2(input: &[String]) -> (i32, i32) {
         match inst {
             Location::At(x, y) => {
                 // xi = x
-                matrix[2 * n][i] = 1.;
-                matrix[2 * n][M - 1] = *x as f32;
+                matrix[2 * n].lhs.push((i, 1.));
+                matrix[2 * n].rhs = *x as f32;
                 // yi = y
-                matrix[2 * n + 1][i + 1] = 1.;
-                matrix[2 * n + 1][M - 1] = *y as f32;
+                matrix[2 * n + 1].lhs.push((i + 1, 1.));
+                matrix[2 * n + 1].rhs = *y as f32;
             }
             Location::From(x, y, id) => {
                 let j = vars[id.as_str()];
                 // xi - xj = x
-                matrix[2 * n][i] = 1.;
-                matrix[2 * n][j] = -1.;
-                matrix[2 * n][M - 1] = *x as f32;
+                matrix[2 * n].lhs.extend([(i, 1.), (j, -1.)]);
+                matrix[2 * n].rhs = *x as f32;
                 // yi - yj = y
-                matrix[2 * n + 1][i + 1] = 1.;
-                matrix[2 * n + 1][j + 1] = -1.;
-                matrix[2 * n + 1][M - 1] = *y as f32;
+                matrix[2 * n + 1].lhs.extend([(i + 1, 1.), (j + 1, -1.)]);
+                matrix[2 * n + 1].rhs = *y as f32;
             }
             Location::Between(id1, id2) => {
                 let j = vars[id1.as_str()];
                 let k = vars[id2.as_str()];
                 // 2*xi - xj -xk = 0
-                matrix[2 * n][i] = 2.;
-                matrix[2 * n][j] = -1.;
-                matrix[2 * n][k] = -1.;
+                matrix[2 * n].lhs.extend([(i, 2.), (j, -1.), (k, -1.)]);
                 // 2*yi - yj - yk = 0
-                matrix[2 * n + 1][i + 1] = 2.;
-                matrix[2 * n + 1][j + 1] = -1.;
-                matrix[2 * n + 1][k + 1] = -1.;
+                matrix[2 * n + 1]
+                    .lhs
+                    .extend([(i + 1, 2.), (j + 1, -1.), (k + 1, -1.)]);
             }
         }
+        matrix[2 * n].lhs.sort_unstable_by_key(|v| v.0);
+        matrix[2 * n + 1].lhs.sort_unstable_by_key(|v| v.0);
     });
-    // println!("there");
-    let xi = vars["X"];
-    gauss_jordan(matrix.as_mut_array::<N>().unwrap());
-    // println!("{matrix:?}");
-    let nx = (0..N).find(|&n| matrix[n][xi] != 0.).unwrap();
-    let ny = (0..N).find(|&n| matrix[n][xi + 1] != 0.).unwrap();
-    // println!("{:?}", matrix[nx]);
-    // println!("{:?}", matrix[ny]);
-    let x = matrix[nx][M - 1] / matrix[nx][xi];
-    let y = matrix[ny][M - 1] / matrix[ny][xi + 1];
-    (x as i32, y as i32)
-    // todo!()
+
+    gauss_jordan::<N, M, 2>(&mut matrix);
+    let x = &matrix[0];
+    let y = &matrix[1];
+
+    ((x.rhs / x.lhs[0].1) as i32, (y.rhs / y.lhs[0].1) as i32)
 }
