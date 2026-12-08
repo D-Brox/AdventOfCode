@@ -1,5 +1,5 @@
 fn parse(input: &[String]) -> impl Iterator<Item = i32> {
-    input.first().unwrap().chars().map(|c| match c {
+    input[0].chars().map(|c| match c {
         'r' => 0,
         'o' => 1,
         'y' => 2,
@@ -24,7 +24,7 @@ pub fn part2(input: &[String]) -> usize {
     // The true solution would be finding the correct step shortening:
     // ```
     // use itertools::Itertools;
-    // let input = input.first().unwrap();
+    // let input = input[0];
     // input.len() * 6 - 5
     //     + ['o', 'y', 'g', 'b', 'v']
     //         .into_iter()
@@ -35,5 +35,5 @@ pub fn part2(input: &[String]) -> usize {
     // ```
 
     // But since 'o' exists in my input, why bother
-    input.first().unwrap().len() * 6 - 5
+    input[0].len() * 6 - 5
 }

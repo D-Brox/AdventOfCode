@@ -1,7 +1,7 @@
 use std::error::Error;
 
 use seq_macro::seq;
-seq!( N in 01..=07 {
+seq!( N in 01..=08 {
 
 use std::fs::File;
 use std::io::{self, BufRead};
@@ -10,6 +10,7 @@ use std::time::Instant;
 
 use clap::{Parser, Subcommand, ValueEnum};
 
+pub use advent;
 use advent::days::{#(day~N,)*};
 
 fn read_lines<P>(filename: P) -> io::Result<io::Lines<io::BufReader<File>>>

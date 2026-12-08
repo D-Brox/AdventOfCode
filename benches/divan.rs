@@ -8,7 +8,7 @@ mod common;
 #[global_allocator]
 static ALLOC: AllocProfiler<System> = AllocProfiler::system();
 
-seq!(N in 01..=07 {
+seq!(N in 01..=08 {
     #(
         #[divan::bench_group]
         mod day~N {

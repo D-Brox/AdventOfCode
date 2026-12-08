@@ -63,7 +63,7 @@ impl MicroWave for u32 {
 }
 
 fn parse(input: &[String]) -> Vec<Button> {
-    let input = input.first().unwrap();
+    let input = &input[0];
     // We partake in a little tomfollery
     input[1..input.len() - 1]
         .split("] [")

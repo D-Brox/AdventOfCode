@@ -68,7 +68,7 @@ fn gauss_jordan<const N: usize, const M: usize, const L: usize>(matrix: &mut [Ab
     let mut row = 0;
     let mut col = 0;
     while row < N && col < M {
-        if (0..L).all(|n| matrix[n].lhs.iter().filter(|v| v.1 != 0.).count() == 1) {
+        if (0..L).all(|n| matrix[n].lhs.len() == 1) {
             break;
         }
         let Some((r, nr)) = (row..N)
