@@ -63,7 +63,7 @@ fmt +ARGS="":
 
 # Spellcheck the codebase
 spellcheck +ARGS="--skip target*":
-    @codespell --skip="./.git" --skip="./inputs" --builtin clear,rare,informal,code --ignore-words-list mut,crate {{ ARGS }}
+    @codespell --skip="./.git" --skip="./inputs" --builtin clear,rare,informal,code --ignore-words-list mut,crate,tho {{ ARGS }}
     @echo Spellings look good!
 
 [arg('backend', pattern='criterion|divan')]
