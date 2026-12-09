@@ -67,7 +67,7 @@ fn dig(instructions: Vec<(Direction, i64)>) -> usize {
     let area: usize = vertices
         .iter()
         .tuple_windows()
-        .map(|((xa, ya), (xb, yb))| (xa * yb - xb * ya))
+        .map(|((xa, ya), (xb, yb))| xa * yb - xb * ya)
         .sum::<i64>()
         .unsigned_abs() as usize
         >> 1;

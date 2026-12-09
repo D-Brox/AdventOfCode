@@ -1,12 +1,17 @@
+use std::error::Error;
+
+use seq_macro::seq;
+seq!( N in 01..=25 {
+
 use std::fs::File;
 use std::io::{self, BufRead};
 use std::path::{Path, PathBuf};
+use std::time::Instant;
 
 use clap::{Parser, Subcommand, ValueEnum};
-use seq_macro::seq;
 
-mod days;
-use days::*;
+pub use advent;
+use advent::days::{#(day~N,)*};
 
 fn read_lines<P>(filename: P) -> io::Result<io::Lines<io::BufReader<File>>>
 where
@@ -29,36 +34,33 @@ enum Part {
     Part2,
 }
 
-seq!( N in 1..=25 {
-    #[derive(Subcommand)]
-    enum Commands {
-        #(
-            Day~N{
-                #[arg(value_enum)]
-                part: Part,
-                #[arg(short, long, value_name = "FILE")]
-                input: PathBuf,
-            },
-        )*
-    }
-});
+#[derive(Subcommand)]
+enum Commands {#(
+    Day~N{
+        #[arg(value_enum)]
+        part: Part,
+        #[arg(short, long, value_name = "FILE")]
+        input: PathBuf,
+    },
+)*}
 
-fn main() {
+fn main() -> Result<(),Box<dyn Error>> {
     let cli = Cli::parse();
-    seq!( N in 1..=25 {
-        match &cli.command {
-            #(
-                Commands::Day~N{part,input} => {
-                    let input:Vec<String> = read_lines(input)
-                        .unwrap()
-                        .map(|l|l.unwrap())
-                        .collect();
-                    match part{
-                        Part::Part1 => println!("{:?}",day~N::solution1(input)),
-                        Part::Part2 => println!("{:?}",day~N::solution2(input)),
-                    }
-                },
-            )*
-        }
-    });
+    match cli.command {#(
+        #[allow(clippy::unnecessary_mut_passed)]
+        Commands::Day~N{part,input} => {
+            let input:Vec<String> = read_lines(input)?
+                .map(|l|l.unwrap())
+                .collect();
+            let now = Instant::now();
+            match part{
+                Part::Part1 => print!("{:?} ",day~N::solution1(input)),
+                Part::Part2 => print!("{:?} ",day~N::solution1(input)),
+            }
+            println!("(in {:.2?})", now.elapsed());
+        },
+    )*}
+    Ok(())
 }
+
+});
